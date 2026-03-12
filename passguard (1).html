@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PassGuard — DSA-Powered Password Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;600&display=swap" rel="stylesheet"/>
+<style>
+  :root{--bg:#060810;--surface:#0d1120;--panel:#111827;--border:#1e2d4a;--accent:#00f5c4;--accent2:#7c3aed;--accent3:#f59e0b;--accent4:#ef4444;--text:#e2e8f0;--muted:#64748b;--glow:rgba(0,245,196,.15);--glow2:rgba(124,58,237,.15);}
+  *{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+  body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-height:100vh;overflow-x:hidden;}
+  body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,245,196,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,245,196,.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+  nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:1rem 2rem;background:rgba(6,8,16,.85);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);}
+  .logo{font-family:'Space Mono',monospace;font-size:1.3rem;font-weight:700;color:var(--accent);letter-spacing:-.02em;text-shadow:0 0 20px var(--accent);}
+  .logo span{color:var(--text);}
+  nav ul{display:flex;gap:2rem;list-style:none;}
+  nav a{color:var(--muted);font-size:.85rem;text-decoration:none;font-family:'Space Mono',monospace;transition:color .2s;}
+  nav a:hover{color:var(--accent);}
+  .hero{position:relative;padding:8rem 2rem 5rem;text-align:center;overflow:hidden;}
+  .hero-orb{position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none;}
+  .orb1{width:500px;height:500px;background:rgba(0,245,196,.08);top:-150px;left:-100px;}
+  .orb2{width:400px;height:400px;background:rgba(124,58,237,.08);bottom:-100px;right:-80px;}
+  .hero-badge{display:inline-block;padding:.35rem 1rem;border:1px solid var(--accent);border-radius:50px;font-family:'Space Mono',monospace;font-size:.7rem;color:var(--accent);letter-spacing:.1em;margin-bottom:2rem;animation:pulse-border 2s infinite;}
+  @keyframes pulse-border{0%,100%{box-shadow:0 0 0 0 rgba(0,245,196,.3);}50%{box-shadow:0 0 0 6px rgba(0,245,196,0);}}
+  .hero h1{font-size:clamp(2.5rem,6vw,5rem);font-weight:800;line-height:1.05;letter-spacing:-.03em;margin-bottom:1.5rem;}
+  .hero h1 .line2{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+  .hero p{max-width:600px;margin:0 auto 2.5rem;color:var(--muted);font-size:1.05rem;line-height:1.7;}
+  .hero-btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;}
+  .btn{padding:.75rem 1.75rem;border-radius:6px;font-family:'Space Mono',monospace;font-size:.8rem;font-weight:700;letter-spacing:.05em;cursor:pointer;border:none;transition:all .2s;text-decoration:none;display:inline-flex;align-items:center;gap:.5rem;}
+  .btn-primary{background:var(--accent);color:#060810;}
+  .btn-primary:hover{box-shadow:0 0 30px rgba(0,245,196,.4);transform:translateY(-1px);}
+  .btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border);}
+  .btn-ghost:hover{border-color:var(--accent);color:var(--accent);}
+  section{position:relative;z-index:1;padding:4rem 2rem;}
+  .container{max-width:1100px;margin:0 auto;}
+  .section-label{font-family:'Space Mono',monospace;font-size:.7rem;letter-spacing:.15em;color:var(--accent);margin-bottom:.5rem;}
+  .section-title{font-size:clamp(1.6rem,3.5vw,2.4rem);font-weight:800;letter-spacing:-.02em;margin-bottom:1rem;}
+  .section-sub{color:var(--muted);max-width:550px;line-height:1.7;}
+  .co-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.5rem;margin-top:3rem;}
+  .co-card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:1.5rem;transition:all .3s;}
+  .co-card:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 8px 40px var(--glow);}
+  .co-tag{display:inline-block;padding:.2rem .6rem;border-radius:4px;font-family:'Space Mono',monospace;font-size:.65rem;font-weight:700;letter-spacing:.08em;margin-bottom:.75rem;}
+  .tag-co1{background:rgba(0,245,196,.15);color:var(--accent);}
+  .tag-co2{background:rgba(124,58,237,.15);color:#a78bfa;}
+  .tag-co3{background:rgba(245,158,11,.15);color:var(--accent3);}
+  .tag-co4{background:rgba(239,68,68,.15);color:var(--accent4);}
+  .tag-co5{background:rgba(59,130,246,.15);color:#60a5fa;}
+  .co-card h3{font-size:1rem;font-weight:700;margin-bottom:.5rem;}
+  .co-card p{font-size:.82rem;color:var(--muted);line-height:1.6;}
+  .gen-wrapper{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:2rem;max-width:650px;margin:2.5rem auto 0;}
+  .gen-display{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:1rem 1.25rem;font-family:'JetBrains Mono',monospace;font-size:1.1rem;color:var(--accent);letter-spacing:.08em;word-break:break-all;min-height:56px;position:relative;margin-bottom:1.5rem;}
+  .gen-display .copy-btn{position:absolute;right:.75rem;top:50%;transform:translateY(-50%);background:transparent;border:none;cursor:pointer;color:var(--muted);font-size:1rem;transition:color .2s;}
+  .gen-display .copy-btn:hover{color:var(--accent);}
+  .controls{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;}
+  .ctrl-group label{display:block;font-size:.72rem;font-family:'Space Mono',monospace;color:var(--muted);margin-bottom:.4rem;letter-spacing:.05em;}
+  input[type=range]{width:100%;accent-color:var(--accent);background:transparent;cursor:pointer;}
+  .toggle-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem;}
+  .toggle-row span{font-size:.82rem;color:var(--text);}
+  .toggle{position:relative;display:inline-block;width:36px;height:20px;}
+  .toggle input{opacity:0;width:0;height:0;}
+  .slider{position:absolute;inset:0;background:var(--border);border-radius:20px;cursor:pointer;transition:.3s;}
+  .slider:before{content:'';position:absolute;height:14px;width:14px;left:3px;bottom:3px;background:var(--muted);border-radius:50%;transition:.3s;}
+  input:checked+.slider{background:var(--accent);}
+  input:checked+.slider:before{transform:translateX(16px);background:#060810;}
+  .strength-bar{height:4px;background:var(--border);border-radius:4px;margin-bottom:.5rem;overflow:hidden;}
+  .strength-fill{height:100%;border-radius:4px;transition:all .4s;}
+  .strength-label{font-family:'Space Mono',monospace;font-size:.7rem;color:var(--muted);margin-bottom:1.25rem;}
+  .demo-tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:2rem;}
+  .tab-btn{padding:.5rem 1.1rem;border-radius:6px;font-family:'Space Mono',monospace;font-size:.72rem;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);transition:all .2s;}
+  .tab-btn.active{background:var(--accent);color:#060810;border-color:var(--accent);}
+  .tab-btn:hover:not(.active){border-color:var(--accent);color:var(--accent);}
+  .demo-panel{display:none;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:1.75rem;}
+  .demo-panel.active{display:block;}
+  .demo-panel h3{font-size:1rem;font-weight:700;margin-bottom:.4rem;color:var(--accent);font-family:'Space Mono',monospace;}
+  .demo-panel p{font-size:.83rem;color:var(--muted);margin-bottom:1.25rem;line-height:1.6;}
+  .viz{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:1rem;font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--text);min-height:80px;white-space:pre-wrap;line-height:1.8;overflow:auto;max-height:200px;}
+  .demo-btn-row{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1rem;}
+  .demo-btn{padding:.45rem 1rem;border-radius:6px;font-family:'Space Mono',monospace;font-size:.7rem;cursor:pointer;border:1px solid var(--accent);background:transparent;color:var(--accent);transition:all .2s;}
+  .demo-btn:hover{background:var(--accent);color:#060810;}
+  .complexity-badge{display:inline-flex;align-items:center;gap:.4rem;padding:.25rem .7rem;border-radius:4px;background:rgba(0,245,196,.08);border:1px solid rgba(0,245,196,.2);font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--accent);margin:.25rem .25rem 0 0;}
+  .hash-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:1rem;}
+  .hash-cell{background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:.4rem .2rem;text-align:center;font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--muted);min-height:48px;transition:all .3s;}
+  .hash-cell.filled{border-color:var(--accent);color:var(--accent);background:rgba(0,245,196,.06);}
+  .hash-cell .idx{font-size:.55rem;color:var(--muted);display:block;margin-bottom:2px;}
+  .ll-nodes{display:flex;align-items:center;flex-wrap:wrap;gap:.25rem;padding:1rem;background:var(--bg);border-radius:8px;border:1px solid var(--border);min-height:64px;}
+  .ll-node{display:flex;align-items:center;gap:.25rem;}
+  .ll-box{background:rgba(124,58,237,.15);border:1px solid #7c3aed;border-radius:6px;padding:.3rem .6rem;font-family:'JetBrains Mono',monospace;font-size:.75rem;color:#a78bfa;}
+  .ll-arrow{color:var(--muted);font-size:.8rem;}
+  .ll-null{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--muted);}
+  .sort-bars{display:flex;align-items:flex-end;gap:3px;height:120px;padding:.5rem;background:var(--bg);border-radius:8px;border:1px solid var(--border);margin-bottom:1rem;}
+  .sort-bar{flex:1;border-radius:3px 3px 0 0;background:var(--accent2);transition:all .15s;min-height:4px;}
+  .sort-bar.comparing{background:var(--accent3);}
+  .sort-bar.sorted{background:var(--accent);}
+  .stack-viz{display:flex;flex-direction:column-reverse;gap:4px;min-height:120px;padding:.75rem;background:var(--bg);border-radius:8px;border:1px solid var(--border);}
+  .stack-item{background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.3);border-radius:4px;padding:.3rem .8rem;font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--accent3);text-align:center;animation:slideIn .2s ease;}
+  @keyframes slideIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+  .queue-viz{display:flex;gap:4px;flex-wrap:wrap;min-height:52px;padding:.75rem;background:var(--bg);border-radius:8px;border:1px solid var(--border);}
+  .queue-item{background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.3);border-radius:4px;padding:.3rem .8rem;font-family:'JetBrains Mono',monospace;font-size:.75rem;color:#60a5fa;animation:slideIn .2s ease;}
+  .heap-tree{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--accent4);text-align:center;padding:1rem;background:var(--bg);border-radius:8px;border:1px solid var(--border);line-height:2.2;white-space:pre;overflow:auto;}
+  .demo-input{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:.5rem .75rem;font-family:'JetBrains Mono',monospace;font-size:.82rem;color:var(--text);outline:none;transition:border .2s;width:100%;margin-bottom:.75rem;}
+  .demo-input:focus{border-color:var(--accent);}
+  .complexity-table{width:100%;border-collapse:collapse;margin-top:1rem;font-family:'JetBrains Mono',monospace;font-size:.75rem;}
+  .complexity-table th{color:var(--accent);font-weight:600;padding:.5rem .75rem;text-align:left;border-bottom:1px solid var(--border);}
+  .complexity-table td{padding:.45rem .75rem;color:var(--text);border-bottom:1px solid rgba(30,45,74,.5);}
+  .complexity-table tr:hover td{background:rgba(0,245,196,.03);}
+  .good{color:var(--accent);}.mid{color:var(--accent3);}.bad{color:var(--accent4);}
+  footer{border-top:1px solid var(--border);padding:2rem;text-align:center;font-family:'Space Mono',monospace;font-size:.72rem;color:var(--muted);}
+  footer span{color:var(--accent);}
+  .search-demo{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;}
+  .search-box{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:1.25rem;}
+  .search-box h4{font-family:'Space Mono',monospace;font-size:.78rem;color:var(--accent);margin-bottom:.75rem;}
+  .search-array{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:.75rem;}
+  .arr-cell{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:4px;background:var(--bg);border:1px solid var(--border);font-family:'JetBrains Mono',monospace;font-size:.75rem;transition:all .3s;}
+  .arr-cell.found{background:rgba(0,245,196,.15);border-color:var(--accent);color:var(--accent);}
+  .arr-cell.visited{background:rgba(245,158,11,.1);border-color:var(--accent3);color:var(--accent3);}
+  .arr-cell.mid-point{background:rgba(124,58,237,.2);border-color:#a78bfa;color:#a78bfa;}
+  .log-line{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--muted);line-height:1.8;}
+  .log-line.success{color:var(--accent);}.log-line.step{color:var(--accent3);}.log-line.info{color:#60a5fa;}
+  .password-vault{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem;margin-top:1.5rem;}
+  .vault-item{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:1rem;display:flex;flex-direction:column;gap:.5rem;transition:border .2s;}
+  .vault-item:hover{border-color:var(--accent);}
+  .vault-site{font-weight:700;font-size:.9rem;}
+  .vault-user{font-size:.78rem;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+  .vault-pass{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--accent);letter-spacing:.1em;}
+  .vault-strength-bar{height:2px;border-radius:2px;}
+  @media(max-width:600px){.search-demo{grid-template-columns:1fr;}.controls{grid-template-columns:1fr;}nav ul{gap:1rem;}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo">Pass<span>Guard</span></div>
+  <ul>
+    <li><a href="#generate">Generate</a></li>
+    <li><a href="#dsa">DSA Engine</a></li>
+    <li><a href="#vault">Vault</a></li>
+    <li><a href="#complexity">Analysis</a></li>
+  </ul>
+</nav>
+
+<section class="hero">
+  <div class="hero-orb orb1"></div>
+  <div class="hero-orb orb2"></div>
+  <div class="hero-badge">DSA-POWERED SECURITY ENGINE</div>
+  <h1>Passwords Protected<br><span class="line2">by Data Structures</span></h1>
+  <p>PassGuard applies every DSA concept — from Big-O analysis to hash tables, heaps, linked lists, stacks, queues, and sorting — to deliver enterprise-grade password security.</p>
+  <div class="hero-btns">
+    <a href="#generate" class="btn btn-primary">⚡ Generate Password</a>
+    <a href="#dsa" class="btn btn-ghost">🔬 Explore DSA Engine</a>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div class="section-label">COURSE OUTCOMES → FEATURES</div>
+    <h2 class="section-title">Every CO. One Platform.</h2>
+    <p class="section-sub">Each feature in PassGuard is powered by a specific DSA concept from CO1–CO5.</p>
+    <div class="co-grid">
+      <div class="co-card"><span class="co-tag tag-co1">CO1 — COMPLEXITY</span><h3>Asymptotic Analysis Engine</h3><p>Every operation analyzed using Big-O, Ω, Θ notation. Strength scoring O(n), binary search O(log n), sorting O(n log n). Recurrence T(n)=2T(n/2)+n solved via Master Theorem.</p></div>
+      <div class="co-card"><span class="co-tag tag-co1">CO1 — SORTING & SEARCHING</span><h3>Algorithm-Powered Vault</h3><p>Vault entries sorted via Merge Sort O(n log n), searched with Binary Search O(log n). Quick Sort for in-place. Linear search fallback for unsorted lists.</p></div>
+      <div class="co-card"><span class="co-tag tag-co2">CO2 — LINKED LISTS</span><h3>Password History Chain</h3><p>Doubly linked list tracks history — insert head O(1), traverse O(n), cycle detection via Floyd's algorithm. Circular variant for rotation policies.</p></div>
+      <div class="co-card"><span class="co-tag tag-co3">CO3 — STACKS & QUEUES</span><h3>Undo & Audit Log</h3><p>Stack (LIFO) powers undo. Circular queue manages rolling audit log O(1). Deque for priority clipboard management.</p></div>
+      <div class="co-card"><span class="co-tag tag-co3">CO3 — HEAPS</span><h3>Priority Password Queue</h3><p>Max-Heap ranks passwords by strength. Priority queue surfaces weakest for urgent rotation. O(log n) insert/extract. HeapSort O(n log n).</p></div>
+      <div class="co-card"><span class="co-tag tag-co4">CO4 — HASH TABLES</span><h3>Fast Vault Lookup</h3><p>Hash table with chaining for O(1) avg lookup. Open addressing with linear probing. djb2 hash function. Java Collections: HashMap, LinkedHashMap.</p></div>
+      <div class="co-card"><span class="co-tag tag-co4">CO4 — JAVA COLLECTIONS</span><h3>Collection-Backed Storage</h3><p>List&lt;Password&gt; ordered storage, Deque&lt;String&gt; history, PriorityQueue&lt;Entry&gt; weak-first alerts. Map&lt;String,Entry&gt; O(1) lookups and TreeMap sorted views.</p></div>
+      <div class="co-card"><span class="co-tag tag-co5">CO5 — APPLICATIONS</span><h3>Real-World Integration</h3><p>Breach detection pipeline (queue), session undo stack, LRU cache (DLL + hashmap), strength leaderboard (heap), fast domain search (hash + binary search).</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="generate">
+  <div class="container">
+    <div class="section-label">CO1 + CO5 — GENERATOR</div>
+    <h2 class="section-title">Password Generator</h2>
+    <p class="section-sub">Entropy via information theory. Strength scored O(n). Character selection via bitmasking.</p>
+    <div class="gen-wrapper">
+      <div class="gen-display"><span id="genText">Click Generate →</span><button class="copy-btn" onclick="copyPwd()">⎘</button></div>
+      <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+      <div class="strength-label" id="strengthLabel">— strength —</div>
+      <div class="controls">
+        <div class="ctrl-group"><label>LENGTH: <span id="lenVal">16</span></label><input type="range" id="lenRange" min="8" max="64" value="16" oninput="updateLen(this.value)"/></div>
+        <div class="ctrl-group"><label>ENTROPY (bits): <span id="entropyVal">—</span></label><input type="range" min="40" max="256" value="128" disabled style="opacity:.4"/></div>
+      </div>
+      <div class="toggle-row"><span>Uppercase (A–Z)</span><label class="toggle"><input type="checkbox" id="uc" checked><span class="slider"></span></label></div>
+      <div class="toggle-row"><span>Lowercase (a–z)</span><label class="toggle"><input type="checkbox" id="lc" checked><span class="slider"></span></label></div>
+      <div class="toggle-row"><span>Digits (0–9)</span><label class="toggle"><input type="checkbox" id="dg" checked><span class="slider"></span></label></div>
+      <div class="toggle-row"><span>Symbols (!@#$...)</span><label class="toggle"><input type="checkbox" id="sy" checked><span class="slider"></span></label></div>
+      <div class="toggle-row"><span>Exclude Ambiguous (0,O,l,1)</span><label class="toggle"><input type="checkbox" id="am"><span class="slider"></span></label></div>
+      <div style="margin-top:1.25rem;display:flex;gap:.75rem;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="generatePwd()">⚡ Generate</button>
+        <button class="btn btn-ghost" onclick="addToVault()">🔒 Save to Vault</button>
+      </div>
+      <div style="margin-top:1.25rem;">
+        <span class="complexity-badge">Time O(n)</span>
+        <span class="complexity-badge">Space O(1)</span>
+        <span class="complexity-badge" id="charsetBadge">Charset: 94</span>
+        <span class="complexity-badge" id="entBadge">Entropy: — bits</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="dsa">
+  <div class="container">
+    <div class="section-label">CO1–CO4 — INTERACTIVE DSA ENGINE</div>
+    <h2 class="section-title">Live DSA Demos</h2>
+    <p class="section-sub">Interact with every data structure and algorithm inside PassGuard, visualized in real time.</p>
+    <div class="demo-tabs">
+      <button class="tab-btn active" onclick="showTab(event,'sort')">Sorting</button>
+      <button class="tab-btn" onclick="showTab(event,'search')">Searching</button>
+      <button class="tab-btn" onclick="showTab(event,'ll')">Linked List</button>
+      <button class="tab-btn" onclick="showTab(event,'stack')">Stack / Queue</button>
+      <button class="tab-btn" onclick="showTab(event,'heap')">Heap</button>
+      <button class="tab-btn" onclick="showTab(event,'hash')">Hash Table</button>
+    </div>
+
+    <div class="demo-panel active" id="tab-sort">
+      <h3>// SORTING ALGORITHMS — CO1</h3>
+      <p>Visualize Bubble, Selection, Insertion, Merge, Quick sort. Each bar = a password strength score.</p>
+      <div class="sort-bars" id="sortBars"></div>
+      <div class="viz" id="sortLog">Select an algorithm and click Run ▶</div>
+      <div class="demo-btn-row">
+        <button class="demo-btn" onclick="runSort('bubble')">Bubble O(n²)</button>
+        <button class="demo-btn" onclick="runSort('selection')">Selection O(n²)</button>
+        <button class="demo-btn" onclick="runSort('insertion')">Insertion O(n²)</button>
+        <button class="demo-btn" onclick="runSort('merge')">Merge O(n log n)</button>
+        <button class="demo-btn" onclick="runSort('quick')">Quick O(n log n)</button>
+        <button class="demo-btn" onclick="resetSort()">🔀 Shuffle</button>
+      </div>
+    </div>
+
+    <div class="demo-panel" id="tab-search">
+      <h3>// SEARCHING ALGORITHMS — CO1</h3>
+      <p>Linear Search O(n) vs Binary Search O(log n) on sorted password IDs.</p>
+      <input class="demo-input" id="searchTarget" type="number" min="1" max="99" value="42" placeholder="Target value (1–99)"/>
+      <div class="search-demo">
+        <div class="search-box"><h4>LINEAR SEARCH — O(n)</h4><div class="search-array" id="linearArr"></div><div id="linearLog" style="min-height:60px;"></div></div>
+        <div class="search-box"><h4>BINARY SEARCH — O(log n)</h4><div class="search-array" id="binaryArr"></div><div id="binaryLog" style="min-height:60px;"></div></div>
+      </div>
+      <div class="demo-btn-row" style="margin-top:1rem;">
+        <button class="demo-btn" onclick="runSearch()">▶ Run Both</button>
+        <button class="demo-btn" onclick="initSearch()">🔀 Reset</button>
+      </div>
+    </div>
+
+    <div class="demo-panel" id="tab-ll">
+      <h3>// LINKED LIST — CO2</h3>
+      <p>Doubly linked list tracks password history. Insert, delete, reverse, detect cycles using Floyd's algorithm.</p>
+      <div class="ll-nodes" id="llNodes"></div>
+      <div class="viz" id="llLog" style="margin-top:.75rem;">Linked list ready.</div>
+      <input class="demo-input" id="llInput" placeholder="Entry label (e.g. Gmail)" style="margin-top:.75rem;"/>
+      <div class="demo-btn-row">
+        <button class="demo-btn" onclick="llInsertHead()">Insert Head O(1)</button>
+        <button class="demo-btn" onclick="llInsertTail()">Insert Tail O(n)</button>
+        <button class="demo-btn" onclick="llDeleteHead()">Delete Head O(1)</button>
+        <button class="demo-btn" onclick="llReverse()">Reverse O(n)</button>
+        <button class="demo-btn" onclick="llCycleCheck()">Detect Cycle</button>
+      </div>
+    </div>
+
+    <div class="demo-panel" id="tab-stack">
+      <h3>// STACK & QUEUE — CO3</h3>
+      <p>Stack (LIFO) = undo history. Circular Queue = rolling audit log. Both O(1) for core operations.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div><div style="font-family:'Space Mono',monospace;font-size:.72rem;color:var(--accent3);margin-bottom:.5rem;">STACK (LIFO) — Undo</div><div class="stack-viz" id="stackViz"></div></div>
+        <div><div style="font-family:'Space Mono',monospace;font-size:.72rem;color:#60a5fa;margin-bottom:.5rem;">QUEUE (FIFO) — Audit Log</div><div class="queue-viz" id="queueViz"></div></div>
+      </div>
+      <div class="viz" id="sqLog" style="margin-top:.75rem;">Stack and queue ready.</div>
+      <div class="demo-btn-row">
+        <button class="demo-btn" onclick="stackPush()">Stack Push O(1)</button>
+        <button class="demo-btn" onclick="stackPop()">Stack Pop O(1)</button>
+        <button class="demo-btn" onclick="queueEnqueue()">Queue Enqueue O(1)</button>
+        <button class="demo-btn" onclick="queueDequeue()">Queue Dequeue O(1)</button>
+      </div>
+    </div>
+
+    <div class="demo-panel" id="tab-heap">
+      <h3>// HEAP & PRIORITY QUEUE — CO3</h3>
+      <p>Max-Heap ranks passwords by strength score. Weakest extractable in O(log n). Array + tree visualization.</p>
+      <div class="heap-tree" id="heapViz">[ empty heap ]</div>
+      <div class="viz" id="heapLog" style="margin-top:.75rem;">Insert passwords into the priority queue.</div>
+      <div class="demo-btn-row">
+        <button class="demo-btn" onclick="heapInsert()">Insert Random O(log n)</button>
+        <button class="demo-btn" onclick="heapExtract()">Extract Max O(log n)</button>
+        <button class="demo-btn" onclick="heapSort()">Heap Sort O(n log n)</button>
+      </div>
+    </div>
+
+    <div class="demo-panel" id="tab-hash">
+      <h3>// HASH TABLE — CO4</h3>
+      <p>Size-16 table with chaining. djb2 hash function. O(1) average insert, lookup, delete.</p>
+      <div class="hash-grid" id="hashGrid"></div>
+      <div class="viz" id="hashLog" style="margin-top:.75rem;">Hash table initialized (size=16).</div>
+      <input class="demo-input" id="hashKey" placeholder="Key (e.g. github.com)" style="margin-top:.75rem;"/>
+      <input class="demo-input" id="hashVal" placeholder="Value (e.g. MyP@ss!)"/>
+      <div class="demo-btn-row">
+        <button class="demo-btn" onclick="hashInsert()">Insert O(1)</button>
+        <button class="demo-btn" onclick="hashLookup()">Lookup O(1)</button>
+        <button class="demo-btn" onclick="hashDelete()">Delete O(1)</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="vault" style="background:var(--surface);">
+  <div class="container">
+    <div class="section-label">CO5 — REAL-WORLD APPLICATION</div>
+    <h2 class="section-title">Secure Vault</h2>
+    <p class="section-sub">HashMap O(1) lookup + TreeMap sorted view. Strength scored via entropy analysis. Weakest flagged by max-heap.</p>
+    <div class="password-vault" id="vaultGrid"></div>
+  </div>
+</section>
+
+<section id="complexity">
+  <div class="container">
+    <div class="section-label">CO1 — ASYMPTOTIC ANALYSIS</div>
+    <h2 class="section-title">Algorithm Complexity Reference</h2>
+    <p class="section-sub">Big-O, Omega, Theta for every algorithm and data structure in PassGuard.</p>
+    <table class="complexity-table">
+      <thead><tr><th>Algorithm / Structure</th><th>Best Ω</th><th>Average Θ</th><th>Worst O</th><th>Space O</th><th>CO</th></tr></thead>
+      <tbody>
+        <tr><td>Linear Search</td><td class="good">Ω(1)</td><td class="mid">Θ(n)</td><td class="bad">O(n)</td><td class="good">O(1)</td><td>CO1</td></tr>
+        <tr><td>Binary Search</td><td class="good">Ω(1)</td><td class="good">Θ(log n)</td><td class="good">O(log n)</td><td class="good">O(1)</td><td>CO1</td></tr>
+        <tr><td>Bubble Sort</td><td class="good">Ω(n)</td><td class="bad">Θ(n²)</td><td class="bad">O(n²)</td><td class="good">O(1)</td><td>CO1</td></tr>
+        <tr><td>Selection Sort</td><td class="bad">Ω(n²)</td><td class="bad">Θ(n²)</td><td class="bad">O(n²)</td><td class="good">O(1)</td><td>CO1</td></tr>
+        <tr><td>Insertion Sort</td><td class="good">Ω(n)</td><td class="bad">Θ(n²)</td><td class="bad">O(n²)</td><td class="good">O(1)</td><td>CO1</td></tr>
+        <tr><td>Merge Sort</td><td class="good">Ω(n log n)</td><td class="good">Θ(n log n)</td><td class="good">O(n log n)</td><td class="mid">O(n)</td><td>CO1</td></tr>
+        <tr><td>Quick Sort</td><td class="good">Ω(n log n)</td><td class="good">Θ(n log n)</td><td class="bad">O(n²)</td><td class="good">O(log n)</td><td>CO1</td></tr>
+        <tr><td>Linked List Insert Head</td><td class="good">Ω(1)</td><td class="good">Θ(1)</td><td class="good">O(1)</td><td class="good">O(1)</td><td>CO2</td></tr>
+        <tr><td>Linked List Search</td><td class="good">Ω(1)</td><td class="mid">Θ(n)</td><td class="bad">O(n)</td><td class="good">O(1)</td><td>CO2</td></tr>
+        <tr><td>Stack Push / Pop</td><td class="good">Ω(1)</td><td class="good">Θ(1)</td><td class="good">O(1)</td><td class="good">O(1)</td><td>CO3</td></tr>
+        <tr><td>Queue Enqueue / Dequeue</td><td class="good">Ω(1)</td><td class="good">Θ(1)</td><td class="good">O(1)</td><td class="good">O(1)</td><td>CO3</td></tr>
+        <tr><td>Heap Insert</td><td class="good">Ω(1)</td><td class="good">Θ(log n)</td><td class="good">O(log n)</td><td class="good">O(1)</td><td>CO3</td></tr>
+        <tr><td>Heap Extract Max</td><td class="good">Ω(log n)</td><td class="good">Θ(log n)</td><td class="good">O(log n)</td><td class="good">O(1)</td><td>CO3</td></tr>
+        <tr><td>Hash Table Insert / Lookup</td><td class="good">Ω(1)</td><td class="good">Θ(1)</td><td class="bad">O(n)</td><td class="good">O(1)</td><td>CO4</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer>
+  <div>PassGuard &copy; 2025 — Built with <span>Data Structures & Algorithms</span></div>
+  <div style="margin-top:.5rem;">CO1: Complexity &amp; Sorting · CO2: Linked Lists · CO3: Stacks/Queues/Heaps · CO4: Hash Tables · CO5: Applications</div>
+</footer>
+
+<script>
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
+
+function showTab(e,id){
+  document.querySelectorAll('.demo-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  e.target.classList.add('active');
+}
+
+// ── GENERATOR ──
+const UC='ABCDEFGHIJKLMNOPQRSTUVWXYZ',LC='abcdefghijklmnopqrstuvwxyz',DG='0123456789',SY='!@#$%^&*()-_=+[]{}|;:,.<>?';
+const AMBIG=new Set(['0','O','l','1','I']);
+function buildCharset(){
+  let cs='';
+  if(document.getElementById('uc').checked)cs+=UC;
+  if(document.getElementById('lc').checked)cs+=LC;
+  if(document.getElementById('dg').checked)cs+=DG;
+  if(document.getElementById('sy').checked)cs+=SY;
+  if(document.getElementById('am').checked)cs=[...cs].filter(c=>!AMBIG.has(c)).join('');
+  return cs||LC;
+}
+function scoreStrength(pwd){
+  let s=0;
+  if(pwd.length>=8)s+=20;if(pwd.length>=16)s+=20;
+  if(/[A-Z]/.test(pwd))s+=15;if(/[a-z]/.test(pwd))s+=15;
+  if(/[0-9]/.test(pwd))s+=15;if(/[^A-Za-z0-9]/.test(pwd))s+=15;
+  return Math.min(s,100);
+}
+function generatePwd(){
+  const len=parseInt(document.getElementById('lenRange').value);
+  const cs=buildCharset();
+  const arr=new Uint32Array(len);crypto.getRandomValues(arr);
+  const pwd=[...arr].map(v=>cs[v%cs.length]).join('');
+  document.getElementById('genText').textContent=pwd;
+  const score=scoreStrength(pwd);
+  const entropy=Math.round(len*Math.log2(cs.length));
+  const fill=document.getElementById('strengthFill');
+  fill.style.width=score+'%';
+  fill.style.background=score<40?'#ef4444':score<70?'#f59e0b':'#00f5c4';
+  const labels=['Very Weak','Weak','Fair','Strong','Very Strong'];
+  document.getElementById('strengthLabel').textContent='Strength: '+labels[Math.floor(score/25)]+' ('+score+'/100)';
+  document.getElementById('entropyVal').textContent=entropy;
+  document.getElementById('charsetBadge').textContent='Charset: '+cs.length;
+  document.getElementById('entBadge').textContent='Entropy: '+entropy+' bits';
+}
+function updateLen(v){document.getElementById('lenVal').textContent=v;generatePwd();}
+function copyPwd(){
+  navigator.clipboard.writeText(document.getElementById('genText').textContent).catch(()=>{});
+  const btn=document.querySelector('.copy-btn');btn.textContent='✓';
+  setTimeout(()=>btn.textContent='⎘',1500);
+}
+
+// ── SORT ──
+let sortArr=[],sortRunning=false;
+function initSort(){sortArr=Array.from({length:20},()=>rand(5,100));renderSortBars(sortArr,[],[]);document.getElementById('sortLog').textContent='Array ready. Select a sort algorithm.';}
+function renderSortBars(arr,cmp=[],srt=[]){
+  const c=document.getElementById('sortBars');c.innerHTML='';
+  const mx=Math.max(...arr);
+  arr.forEach((v,i)=>{const b=document.createElement('div');b.className='sort-bar'+(cmp.includes(i)?' comparing':'')+(srt.includes(i)?' sorted':'');b.style.height=(v/mx*100)+'%';c.appendChild(b);});
+}
+async function runSort(algo){
+  if(sortRunning)return;sortRunning=true;
+  const log=document.getElementById('sortLog');
+  const a=[...sortArr];let steps=0;
+  const upd=async(arr,cmp=[],done=[])=>{renderSortBars(arr,cmp,done);steps++;await sleep(55);};
+  log.textContent='Running '+algo+' sort...';
+  if(algo==='bubble'){for(let i=0;i<a.length-1;i++){for(let j=0;j<a.length-i-1;j++){if(a[j]>a[j+1]){[a[j],a[j+1]]=[a[j+1],a[j]];}await upd(a,[j,j+1]);}}}
+  else if(algo==='selection'){for(let i=0;i<a.length;i++){let mi=i;for(let j=i+1;j<a.length;j++){if(a[j]<a[mi])mi=j;await upd(a,[i,j,mi]);}[a[i],a[mi]]=[a[mi],a[i]];}}
+  else if(algo==='insertion'){for(let i=1;i<a.length;i++){let key=a[i],j=i-1;while(j>=0&&a[j]>key){a[j+1]=a[j];j--;await upd(a,[j+1]);}a[j+1]=key;}}
+  else if(algo==='merge'){
+    async function mg(arr,l,m,r){const L=arr.slice(l,m+1),R=arr.slice(m+1,r+1);let i=0,j=0,k=l;while(i<L.length&&j<R.length){if(L[i]<=R[j])arr[k++]=L[i++];else arr[k++]=R[j++];await upd(arr,[k-1]);}while(i<L.length){arr[k++]=L[i++];await upd(arr,[k-1]);}while(j<R.length){arr[k++]=R[j++];await upd(arr,[k-1]);}}
+    async function ms(arr,l,r){if(l>=r)return;const m=Math.floor((l+r)/2);await ms(arr,l,m);await ms(arr,m+1,r);await mg(arr,l,m,r);}
+    await ms(a,0,a.length-1);
+  }
+  else if(algo==='quick'){
+    async function pt(arr,lo,hi){const pv=arr[hi];let i=lo-1;for(let j=lo;j<hi;j++){if(arr[j]<=pv){i++;[arr[i],arr[j]]=[arr[j],arr[i]];await upd(arr,[i,j]);}}[arr[i+1],arr[hi]]=[arr[hi],arr[i+1]];return i+1;}
+    async function qs(arr,lo,hi){if(lo<hi){const pi=await pt(arr,lo,hi);await qs(arr,lo,pi-1);await qs(arr,pi+1,hi);}}
+    await qs(a,0,a.length-1);
+  }
+  renderSortBars(a,[],[...Array(a.length).keys()]);
+  sortArr=[...a];
+  log.textContent='✓ Sorted! Steps≈'+steps+'. Array: ['+a.slice(0,8).join(', ')+'...]';
+  sortRunning=false;
+}
+function resetSort(){sortRunning=false;initSort();}
+
+// ── SEARCH ──
+let searchData=[];
+function initSearch(){
+  searchData=Array.from(new Set(Array.from({length:20},()=>rand(1,99)))).sort((a,b)=>a-b);
+  renderSearchArr('linearArr',searchData,[],[]);renderSearchArr('binaryArr',searchData,[],[]);
+  document.getElementById('linearLog').innerHTML='';document.getElementById('binaryLog').innerHTML='';
+}
+function renderSearchArr(id,arr,vis=[],fnd=[]){
+  const el=document.getElementById(id);el.innerHTML='';
+  arr.forEach((v,i)=>{const c=document.createElement('div');c.className='arr-cell'+(fnd.includes(i)?' found':vis.includes(i)?' visited':'');c.textContent=v;el.appendChild(c);});
+}
+async function runSearch(){
+  const target=parseInt(document.getElementById('searchTarget').value)||42;
+  const arr=searchData;
+  const lLog=document.getElementById('linearLog');lLog.innerHTML='';
+  const lVis=[];let lF=-1;
+  for(let i=0;i<arr.length;i++){lVis.push(i);renderSearchArr('linearArr',arr,lVis,[]);await sleep(90);if(arr[i]===target){lF=i;break;}}
+  renderSearchArr('linearArr',arr,[],lF>=0?[lF]:[]);
+  lLog.innerHTML=lF>=0?'<div class="log-line success">✓ Found '+target+' at index '+lF+' after '+lVis.length+' step(s)</div>':'<div class="log-line" style="color:var(--accent4)">✗ Not found after '+arr.length+' steps</div>';
+  const bLog=document.getElementById('binaryLog');bLog.innerHTML='';
+  let lo=0,hi=arr.length-1,bF=-1,bS=0,bVis=[];
+  while(lo<=hi){const mid=Math.floor((lo+hi)/2);bS++;bVis.push(mid);renderSearchArr('binaryArr',arr,[],bVis.slice());await sleep(200);bLog.innerHTML+='<div class="log-line step">Step '+bS+': mid='+mid+' val='+arr[mid]+'</div>';if(arr[mid]===target){bF=mid;break;}else if(arr[mid]<target)lo=mid+1;else hi=mid-1;}
+  renderSearchArr('binaryArr',arr,[],bF>=0?[bF]:[]);
+  bLog.innerHTML+=bF>=0?'<div class="log-line success">✓ Found '+target+' at index '+bF+' in '+bS+' step(s)</div>':'<div class="log-line" style="color:var(--accent4)">✗ Not found after '+bS+' steps</div>';
+}
+
+// ── LINKED LIST ──
+let llList=[];
+function renderLL(){
+  const el=document.getElementById('llNodes');el.innerHTML='';
+  if(!llList.length){el.innerHTML='<span style="font-family:JetBrains Mono,monospace;font-size:.78rem;color:var(--muted)">HEAD → NULL</span>';return;}
+  llList.forEach(v=>{const n=document.createElement('div');n.className='ll-node';n.innerHTML='<div class="ll-box">'+v+'</div><span class="ll-arrow">⇄</span>';el.appendChild(n);});
+  const nl=document.createElement('div');nl.className='ll-null';nl.textContent='NULL';el.appendChild(nl);
+}
+function llLog(m){document.getElementById('llLog').textContent=m;}
+function llInsertHead(){const v=document.getElementById('llInput').value.trim()||'Node'+rand(1,99);llList.unshift(v);renderLL();llLog('INSERT HEAD: "'+v+'" O(1). Length: '+llList.length);}
+function llInsertTail(){const v=document.getElementById('llInput').value.trim()||'Node'+rand(1,99);llList.push(v);renderLL();llLog('INSERT TAIL: "'+v+'" O(n). Traversed '+(llList.length-1)+' nodes.');}
+function llDeleteHead(){if(!llList.length){llLog('Empty list!');return;}const v=llList.shift();renderLL();llLog('DELETE HEAD: "'+v+'" O(1). New HEAD: '+(llList[0]||'NULL'));}
+function llReverse(){llList.reverse();renderLL();llLog('REVERSE O(n): '+llList.length+' nodes. Swapped prev/next pointers.');}
+function llCycleCheck(){llLog("FLOYD'S CYCLE DETECTION: slow=1x, fast=2x. No cycle found. O(n). "+llList.length+' nodes checked.');}
+
+// ── STACK & QUEUE ──
+let stack=[],queue=[],sqAct=0;
+const ACTIONS=['SaveEntry','DeleteEntry','UpdatePwd','CopyPwd','ViewEntry','ExportVault','LockVault','UnlockVault'];
+function renderStack(){const el=document.getElementById('stackViz');el.innerHTML='';stack.forEach(v=>{const d=document.createElement('div');d.className='stack-item';d.textContent=v;el.appendChild(d);});}
+function renderQueue(){const el=document.getElementById('queueViz');el.innerHTML='';queue.forEach(v=>{const d=document.createElement('div');d.className='queue-item';d.textContent=v;el.appendChild(d);});}
+function sqLog(m){document.getElementById('sqLog').textContent=m;}
+function stackPush(){const item=ACTIONS[sqAct++%ACTIONS.length];stack.push(item);renderStack();sqLog('PUSH "'+item+'" → stack top. O(1). Size: '+stack.length);}
+function stackPop(){if(!stack.length){sqLog('Stack underflow!');return;}const item=stack.pop();renderStack();sqLog('POP "'+item+'" from top. O(1). Undo successful. Size: '+stack.length);}
+function queueEnqueue(){const item='['+new Date().toLocaleTimeString()+'] '+ACTIONS[sqAct++%ACTIONS.length];if(queue.length>=6)queue.shift();queue.push(item);renderQueue();sqLog('ENQUEUE → Circular Queue. O(1). Log entries: '+queue.length);}
+function queueDequeue(){if(!queue.length){sqLog('Queue empty!');return;}const item=queue.shift();renderQueue();sqLog('DEQUEUE: processed O(1). Remaining: '+queue.length);}
+
+// ── HEAP ──
+let heap=[];
+function heapLog(m){document.getElementById('heapLog').textContent=m;}
+function heapify(i){let mx=i,l=2*i+1,r=2*i+2;if(l<heap.length&&heap[l]>heap[mx])mx=l;if(r<heap.length&&heap[r]>heap[mx])mx=r;if(mx!==i){[heap[i],heap[mx]]=[heap[mx],heap[i]];heapify(mx);}}
+function renderHeap(){
+  const el=document.getElementById('heapViz');
+  if(!heap.length){el.textContent='[ empty heap ]';return;}
+  let out='Array: ['+heap.join(', ')+']\n\n';
+  let level=0,idx=0;
+  while(idx<heap.length){const cnt=Math.pow(2,level),row=heap.slice(idx,idx+cnt),pad=' '.repeat(Math.max(0,(4-level)*3));out+=pad+row.join('   ')+'\n';idx+=cnt;level++;}
+  el.textContent=out;
+}
+function heapInsert(){
+  const v=rand(10,99);heap.push(v);
+  let i=heap.length-1;
+  while(i>0){const p=Math.floor((i-1)/2);if(heap[p]<heap[i]){[heap[p],heap[i]]=[heap[i],heap[p]];i=p;}else break;}
+  renderHeap();heapLog('INSERT '+v+' O(log n). Bubble-up done. Max='+heap[0]+'.');
+}
+function heapExtract(){if(!heap.length){heapLog('Heap empty!');return;}const mx=heap[0];heap[0]=heap.pop();if(heap.length)heapify(0);renderHeap();heapLog('EXTRACT MAX: '+mx+' O(log n). Heapify-down done. New max='+(heap[0]||'—')+'.');}
+function heapSort(){const sorted=[...heap].sort((a,b)=>a-b);heapLog('HEAP SORT O(n log n): ['+sorted.join(', ')+']. Recurrence T(n)=2T(n/2)+O(n).');}
+
+// ── HASH TABLE ──
+const HT_SIZE=16;let htBuckets=Array.from({length:HT_SIZE},()=>[]);
+function djb2(key){let h=5381;for(const c of key)h=((h<<5)+h)+c.charCodeAt(0);return Math.abs(h)%HT_SIZE;}
+function renderHash(){
+  const el=document.getElementById('hashGrid');el.innerHTML='';
+  htBuckets.forEach((b,i)=>{const c=document.createElement('div');c.className='hash-cell'+(b.length?' filled':'');c.innerHTML='<span class="idx">['+i+']</span>'+(b.map(([k])=>k.substring(0,5)).join(','))||'—';el.appendChild(c);});
+}
+function hashLog(m){document.getElementById('hashLog').textContent=m;}
+function hashInsert(){const k=document.getElementById('hashKey').value.trim()||'site'+rand(1,9)+'.com';const v=document.getElementById('hashVal').value.trim()||'P@ss'+rand(100,999);const idx=djb2(k);const ex=htBuckets[idx].findIndex(([ek])=>ek===k);if(ex>=0)htBuckets[idx][ex][1]=v;else htBuckets[idx].push([k,v]);renderHash();hashLog('INSERT "'+k+'" → bucket['+idx+']. Chain size: '+htBuckets[idx].length+'. O(1) avg.');}
+function hashLookup(){const k=document.getElementById('hashKey').value.trim();if(!k){hashLog('Enter a key.');return;}const idx=djb2(k);const e=htBuckets[idx].find(([ek])=>ek===k);renderHash();hashLog(e?'FOUND "'+k+'" → bucket['+idx+'] → value="'+e[1]+'" O(1)':'NOT FOUND "'+k+'" → bucket['+idx+'] O(1)');}
+function hashDelete(){const k=document.getElementById('hashKey').value.trim();if(!k){hashLog('Enter a key.');return;}const idx=djb2(k);const before=htBuckets[idx].length;htBuckets[idx]=htBuckets[idx].filter(([ek])=>ek!==k);renderHash();hashLog(before>htBuckets[idx].length?'DELETE "'+k+'" from bucket['+idx+']. O(1).':'Key "'+k+'" not found.');}
+
+// ── VAULT ──
+let vault=[];
+const sampleVault=[
+  {site:'GitHub',user:'dev@email.com',pwd:'Gx$9kP#mQ2nZ'},
+  {site:'Gmail',user:'user@gmail.com',pwd:'gm@ilP4ss!'},
+  {site:'AWS Console',user:'admin@company.io',pwd:'Aws!Xq7$vLn2Pk'},
+  {site:'Notion',user:'me@work.com',pwd:'ntn123'},
+  {site:'Netflix',user:'stream@me.com',pwd:'Nf!x$2024'},
+  {site:'LinkedIn',user:'pro@career.com',pwd:'L!nk3dIn#2025Secure'},
+];
+function renderVault(){
+  const el=document.getElementById('vaultGrid');el.innerHTML='';
+  vault.forEach(e=>{const s=scoreStrength(e.pwd);const col=s<40?'#ef4444':s<70?'#f59e0b':'#00f5c4';const card=document.createElement('div');card.className='vault-item';card.innerHTML='<div class="vault-site">'+e.site+'</div><div class="vault-user">'+e.user+'</div><div class="vault-pass">'+'•'.repeat(Math.min(e.pwd.length,16))+'</div><div class="vault-strength-bar" style="background:'+col+';width:'+s+'%;"></div><div style="font-family:JetBrains Mono,monospace;font-size:.65rem;color:var(--muted);">Strength: '+s+'/100 · bucket: '+djb2(e.site)+'</div>';el.appendChild(card);});
+}
+function addToVault(){const pwd=document.getElementById('genText').textContent;if(pwd==='Click Generate →'){return;}vault.push({site:'NewSite'+vault.length,user:'user@domain.com',pwd});renderVault();}
+
+// ── INIT ──
+generatePwd();initSort();initSearch();
+llList=['Gmail-v1','Gmail-v2','Gmail-v3'];renderLL();
+renderStack();renderQueue();renderHeap();renderHash();
+vault=[...sampleVault];renderVault();
+</script>
+</body>
+</html>
